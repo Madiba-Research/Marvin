@@ -137,7 +137,6 @@ def race_validation(fname):
         creator = extract_short_package_name(creator)
         if creator in SECURE_LIBS:
             continue
-
         if pkg not in setters_in_app:
             setters_in_app[pkg] = set()
         setters_in_app[pkg].add((func, creator))
@@ -145,13 +144,14 @@ def race_validation(fname):
     with open(fname, "w") as f:
         writer = csv.writer(f)
         for pkg in setters_in_app:
-            if len(setters_in_app) < 2:
+            if len(setters_in_app[pkg]) < 2:
                 continue
-            for item in setters_in_app[pkg]:
-                apps.add(pkg)
-                print(pkg, item)
-                writer.writerow([pkg, item[0], item[1]])
-    print(f"size={len(apps)}")
+            apps.add(pkg)
+        for item in setters_in_app[pkg]:
+            apps.add(pkg)
+            print(pkg, item)
+            writer.writerow([pkg, item])
+        print(f"apps.size={len(apps)}")
 
 
 # 1. Who is calling setDefaultSSLSocket
