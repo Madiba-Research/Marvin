@@ -125,8 +125,8 @@ def classify_insecure_connections(fname):
 #         writer.writerows(sankey_result)
 
 
-# Apps with 2 default setters
-def race_validation(fname):
+# Apps with at least 2 default setters
+def race_validation2(fname):
     setters_in_app = dict()
     sql = f"SELECT DISTINCT v.device, v.pkg, v.func, v.conn_creator FROM {TABLE_VALIDATION} AS v INNER JOIN {TABLE_NETWORK} AS N ON v.device=n.device AND v.pkg=n.pkg AND func LIKE 'setDefault%' GROUP BY v.pkg, v.func, v.conn_creator"
     cursor = conn.cursor()
@@ -139,19 +139,20 @@ def race_validation(fname):
             continue
         if pkg not in setters_in_app:
             setters_in_app[pkg] = set()
-        setters_in_app[pkg].add((func, creator))
+        setters_in_app[pkg].add(creator)
 
     with open(fname, "w") as f:
         writer = csv.writer(f)
         for pkg in setters_in_app:
             if len(setters_in_app[pkg]) < 2:
+                # print("len=" + validatorLen)
                 continue
             apps.add(pkg)
-        for item in setters_in_app[pkg]:
-            apps.add(pkg)
-            print(pkg, item)
-            writer.writerow([pkg, item])
-        print(f"apps.size={len(apps)}")
+        
+        for pkg in setters_in_app:
+            validators = setters_in_app[pkg]
+            print(pkg, validators)
+    print(f"apps.size={len(apps)}")
 
 
 # 1. Who is calling setDefaultSSLSocket
